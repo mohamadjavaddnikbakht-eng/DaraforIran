@@ -1,0 +1,37 @@
+```yaml
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v3
+      
+    - name: Setup
+      run: |
+        sudo apt update
+        sudo apt install -y python3-pip python3-dev build-essential git zlib1g-dev
+        pip3 install buildozer
+        
+    - name: Unzip
+      run: |
+        unzip DaraforIran.zip -d project
+        
+    - name: Build APK
+      run: |
+        cd project
+        buildozer init
+        buildozer android debug
+        
+    - name: Upload APK
+      uses: actions/upload-artifact@v3
+      with:
+        name: DaraforIran-APK
+        path: project/bin/*.apk
