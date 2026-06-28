@@ -1,0 +1,19 @@
+name: Build APK
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - run: |
+          unzip DaraforIran.zip -d project
+          cd project
+          sudo apt update
+          sudo apt install -y python3-pip python3-dev zlib1g-dev
+          pip3 install buildozer
+          buildozer init
+          buildozer android debug
+      - uses: actions/upload-artifact@v3
+        with:
+          name: APK
+          path: project/bin/*.apk
